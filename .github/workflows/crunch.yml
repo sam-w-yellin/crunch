@@ -11,7 +11,7 @@ jobs:
     name: Lint Check
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Install clang-format
       run: sudo apt-get update && sudo apt-get install -y clang-format-20
     - name: Run clang-format
@@ -22,7 +22,7 @@ jobs:
     name: Static Analysis (cppcheck)
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Install cppcheck
       run: sudo apt-get update && sudo apt-get install -y cppcheck
     - name: Run cppcheck
@@ -41,7 +41,7 @@ jobs:
         compiler: [clang-20, gcc]
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     # Install Clang and a modern GCC (for libstdc++ with C++23 support)
     - name: Install Compilers
@@ -55,7 +55,7 @@ jobs:
 
     # Cache Bazel artifacts to speed up builds
     - name: Mount bazel cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ~/.cache/bazel
@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Install Dependencies
       run: |
