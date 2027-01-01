@@ -127,7 +127,9 @@ struct RawIntField {
 
 static_assert(!ValidField<int>, "Raw int should NOT be a ValidField");
 
-// Note: RawIntField will fail the tuple_members_are_valid_fields check
+static_assert(!tuple_members_are_valid_fields<std::tuple<int&>>);
+static_assert(!CrunchMessage<RawIntField>,
+              "CrunchMessage should reject a member that is not a field");
 
 // =============================================================================
 // 4. Message with repeated field IDs

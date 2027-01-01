@@ -64,12 +64,11 @@ concept ValidField =
 /// @cond INTERNAL
 
 template <typename Tuple>
-concept tuple_members_are_valid_fields = requires {
-    std::apply([]<typename... Ts>(Ts&&...)
-                   requires(ValidField<Ts> && ...)
-               {},
-               std::declval<Tuple>());
-};
+concept tuple_members_are_valid_fields = decltype(std::apply(
+    []<typename... Ts>(Ts&&...) {
+        return std::bool_constant<(ValidField<Ts> && ...)>{};
+    },
+    std::declval<Tuple>()))::value;
 
 template <FieldId... Ids>
 struct has_duplicates;

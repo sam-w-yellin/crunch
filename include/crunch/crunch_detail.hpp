@@ -180,7 +180,7 @@ template <typename Integrity, typename Serdes, messages::CrunchMessage Message,
     std::span<std::byte, PayloadSize> payload_span(buffer.data(), PayloadSize);
 
     // Write Header
-    WriteHeader<Message, Serdes>(payload_span);
+    static_cast<void>(WriteHeader<Message, Serdes>(payload_span));
 
     // Serialize Payload (Serdes policy executes logic on full span)
     const std::size_t bytes_written = Serdes::Serialize(message, payload_span);

@@ -61,6 +61,7 @@ cc_binary(
 ## Quick Start
 
 ```cpp
+#include <cassert>
 #include <crunch/crunch.hpp>
 
 using namespace Crunch;
@@ -72,14 +73,16 @@ struct SensorReading {
     static constexpr MessageId message_id = 1;
 
     // Temperature in Celsius, must be between -40 and 85
-    Field<1, Required, Float32<InRange<-40.0, 85.0>>> temperature;
+    Field<1, Required, Float32<GreaterThanOrEqualTo<-40>, LessThanOrEqualTo<85>>> temperature;
     
     // Humidity percentage, must be between 0 and 100
-    Field<2, Required, Float32<InRange<0.0, 100.0>>> humidity;
+    Field<2, Required, Float32<GreaterThanOrEqualTo<0>, LessThanOrEqualTo<100>>> humidity;
     
     // Cross-field validation: high humidity requires moderate temperature
     constexpr auto Validate() const -> std::optional<Error> {
-        if (*humidity.get() > 90.0f && *temperature.get() > 50.0f) {
+        const auto h = humidity.get();
+        const auto t = temperature.get();
+        if (h && t && *h > 90.0f && *t > 50.0f) {
             return Error::validation(2, "humidity > 90% invalid above 50C");
         }
         return std::nullopt;
@@ -91,8 +94,9 @@ struct SensorReading {
 int main() {
     SensorReading msg;
     
-    msg.temperature.set(23.5f);
-    msg.humidity.set(65.0f);
+    if (msg.temperature.set(23.5f) || msg.humidity.set(65.0f)) {
+        return 1;
+    }
     
     // Get a correctly-sized buffer for this message type
     auto buffer = GetBuffer<SensorReading, integrity::CRC16, serdes::PackedLayout>();
