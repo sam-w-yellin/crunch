@@ -135,7 +135,8 @@ Bazel</h2>
 <div class="line">)</div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md47"></a>
 Quick Start</h1>
-<div class="fragment"><div class="line"><span class="preprocessor">#include &lt;crunch/crunch.hpp&gt;</span></div>
+<div class="fragment"><div class="line"><span class="preprocessor">#include &lt;cassert&gt;</span></div>
+<div class="line"><span class="preprocessor">#include &lt;crunch/crunch.hpp&gt;</span></div>
 <div class="line"> </div>
 <div class="line"><span class="keyword">using namespace </span><a class="code hl_namespace" href="namespaceCrunch.html">Crunch</a>;</div>
 <div class="line"><span class="keyword">using namespace </span>Crunch::fields;</div>
@@ -146,14 +147,16 @@ Quick Start</h1>
 <div class="line">    <span class="keyword">static</span> <span class="keyword">constexpr</span> <a class="code hl_typedef" href="namespaceCrunch.html#a66629eb87acf6767408e23678c44a48f">MessageId</a> message_id = 1;</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// Temperature in Celsius, must be between -40 and 85</span></div>
-<div class="line">    <a class="code hl_class" href="classCrunch_1_1messages_1_1Field.html">Field</a>&lt;1, <a class="code hl_struct" href="structCrunch_1_1Required.html">Required</a>, <a class="code hl_class" href="classCrunch_1_1fields_1_1Scalar.html">Float32</a>&lt;InRange&lt;-40.0, 85.0&gt;&gt;&gt; temperature;</div>
+<div class="line">    <a class="code hl_class" href="classCrunch_1_1messages_1_1Field.html">Field</a>&lt;1, <a class="code hl_struct" href="structCrunch_1_1Required.html">Required</a>, <a class="code hl_class" href="classCrunch_1_1fields_1_1Scalar.html">Float32</a>&lt;<a class="code hl_struct" href="structCrunch_1_1GreaterThanOrEqualTo.html">GreaterThanOrEqualTo</a>&lt;-40&gt;, <a class="code hl_struct" href="structCrunch_1_1LessThanOrEqualTo.html">LessThanOrEqualTo&lt;85&gt;</a>&gt;&gt; temperature;</div>
 <div class="line">    </div>
 <div class="line">    <span class="comment">// Humidity percentage, must be between 0 and 100</span></div>
-<div class="line">    <a class="code hl_class" href="classCrunch_1_1messages_1_1Field.html">Field</a>&lt;2, <a class="code hl_struct" href="structCrunch_1_1Required.html">Required</a>, <a class="code hl_class" href="classCrunch_1_1fields_1_1Scalar.html">Float32</a>&lt;InRange&lt;0.0, 100.0&gt;&gt;&gt; humidity;</div>
+<div class="line">    <a class="code hl_class" href="classCrunch_1_1messages_1_1Field.html">Field&lt;2, Required, Float32&lt;GreaterThanOrEqualTo&lt;0&gt;</a>, <a class="code hl_struct" href="structCrunch_1_1LessThanOrEqualTo.html">LessThanOrEqualTo&lt;100&gt;</a>&gt;&gt; humidity;</div>
 <div class="line">    </div>
 <div class="line">    <span class="comment">// Cross-field validation: high humidity requires moderate temperature</span></div>
 <div class="line">    <span class="keyword">constexpr</span> <span class="keyword">auto</span> Validate() const -&gt; std::optional&lt;<a class="code hl_struct" href="structCrunch_1_1Error.html">Error</a>&gt; {</div>
-<div class="line">        <span class="keywordflow">if</span> (*humidity.get() &gt; 90.0f &amp;&amp; *temperature.get() &gt; 50.0f) {</div>
+<div class="line">        <span class="keyword">const</span> <span class="keyword">auto</span> h = humidity.<a class="code hl_function" href="classCrunch_1_1messages_1_1Field.html#afcb5f263f3534f890fa598d0e27a7b54">get</a>();</div>
+<div class="line">        <span class="keyword">const</span> <span class="keyword">auto</span> t = temperature.get();</div>
+<div class="line">        <span class="keywordflow">if</span> (h &amp;&amp; t &amp;&amp; *h &gt; 90.0f &amp;&amp; *t &gt; 50.0f) {</div>
 <div class="line">            <span class="keywordflow">return</span> Error::validation(2, <span class="stringliteral">&quot;humidity &gt; 90% invalid above 50C&quot;</span>);</div>
 <div class="line">        }</div>
 <div class="line">        <span class="keywordflow">return</span> std::nullopt;</div>
@@ -165,8 +168,9 @@ Quick Start</h1>
 <div class="line"><span class="keywordtype">int</span> main() {</div>
 <div class="line">    SensorReading msg;</div>
 <div class="line">    </div>
-<div class="line">    msg.temperature.set(23.5f);</div>
-<div class="line">    msg.humidity.set(65.0f);</div>
+<div class="line">    <span class="keywordflow">if</span> (msg.temperature.set(23.5f) || msg.humidity.set(65.0f)) {</div>
+<div class="line">        <span class="keywordflow">return</span> 1;</div>
+<div class="line">    }</div>
 <div class="line">    </div>
 <div class="line">    <span class="comment">// Get a correctly-sized buffer for this message type</span></div>
 <div class="line">    <span class="keyword">auto</span> buffer = GetBuffer&lt;SensorReading, integrity::CRC16, serdes::PackedLayout&gt;();</div>
@@ -186,11 +190,14 @@ Quick Start</h1>
 <div class="line">}</div>
 <div class="ttc" id="aclassCrunch_1_1fields_1_1Scalar_html"><div class="ttname"><a href="classCrunch_1_1fields_1_1Scalar.html">Crunch::fields::Scalar</a></div><div class="ttdoc">A validated, typed message field.</div><div class="ttdef"><b>Definition:</b> crunch_scalar.hpp:24</div></div>
 <div class="ttc" id="aclassCrunch_1_1messages_1_1Field_html"><div class="ttname"><a href="classCrunch_1_1messages_1_1Field.html">Crunch::messages::Field</a></div><div class="ttdoc">Wrapper for a message field within a CrunchMessage.</div><div class="ttdef"><b>Definition:</b> crunch_field.hpp:50</div></div>
+<div class="ttc" id="aclassCrunch_1_1messages_1_1Field_html_afcb5f263f3534f890fa598d0e27a7b54"><div class="ttname"><a href="classCrunch_1_1messages_1_1Field.html#afcb5f263f3534f890fa598d0e27a7b54">Crunch::messages::Field::get</a></div><div class="ttdeci">constexpr auto get() const noexcept</div><div class="ttdoc">Get the user-facing value.</div><div class="ttdef"><b>Definition:</b> crunch_field.hpp:117</div></div>
 <div class="ttc" id="anamespaceCrunch_html"><div class="ttname"><a href="namespaceCrunch.html">Crunch</a></div><div class="ttdoc">The public API for Crunch.</div><div class="ttdef"><b>Definition:</b> crunch_endian.hpp:10</div></div>
 <div class="ttc" id="anamespaceCrunch_html_a5f01fac1ba3e33993b3442bde933211c"><div class="ttname"><a href="namespaceCrunch.html#a5f01fac1ba3e33993b3442bde933211c">Crunch::Deserialize</a></div><div class="ttdeci">constexpr auto Deserialize(const BufferType &amp;buffer, Message &amp;out_message) -&gt; std::optional&lt; Error &gt;</div><div class="ttdoc">Deserializes a message from a buffer.</div><div class="ttdef"><b>Definition:</b> crunch.hpp:164</div></div>
 <div class="ttc" id="anamespaceCrunch_html_a66629eb87acf6767408e23678c44a48f"><div class="ttname"><a href="namespaceCrunch.html#a66629eb87acf6767408e23678c44a48f">Crunch::MessageId</a></div><div class="ttdeci">int32_t MessageId</div><div class="ttdoc">Unique identifier for a message type.</div><div class="ttdef"><b>Definition:</b> crunch_types.hpp:25</div></div>
 <div class="ttc" id="anamespaceCrunch_html_a8fceaeae24c854b2aee60248be1e3d7b"><div class="ttname"><a href="namespaceCrunch.html#a8fceaeae24c854b2aee60248be1e3d7b">Crunch::Serialize</a></div><div class="ttdeci">constexpr auto Serialize(BufferType &amp;buffer, const Message &amp;message) noexcept -&gt; std::optional&lt; Error &gt;</div><div class="ttdoc">Serializes a message into the provided buffer.</div><div class="ttdef"><b>Definition:</b> crunch.hpp:107</div></div>
 <div class="ttc" id="astructCrunch_1_1Error_html"><div class="ttname"><a href="structCrunch_1_1Error.html">Crunch::Error</a></div><div class="ttdoc">Represents an error occurred during Crunch operations.</div><div class="ttdef"><b>Definition:</b> crunch_types.hpp:73</div></div>
+<div class="ttc" id="astructCrunch_1_1GreaterThanOrEqualTo_html"><div class="ttname"><a href="structCrunch_1_1GreaterThanOrEqualTo.html">Crunch::GreaterThanOrEqualTo</a></div><div class="ttdoc">Validates that a value is greater than or equal to a compile-time threshold.</div><div class="ttdef"><b>Definition:</b> crunch_validators.hpp:256</div></div>
+<div class="ttc" id="astructCrunch_1_1LessThanOrEqualTo_html"><div class="ttname"><a href="structCrunch_1_1LessThanOrEqualTo.html">Crunch::LessThanOrEqualTo</a></div><div class="ttdoc">Validates that a value is less than or equal to a compile-time threshold.</div><div class="ttdef"><b>Definition:</b> crunch_validators.hpp:239</div></div>
 <div class="ttc" id="astructCrunch_1_1Required_html"><div class="ttname"><a href="structCrunch_1_1Required.html">Crunch::Required</a></div><div class="ttdoc">Presence validator enforcing that a field MUST be set.</div><div class="ttdef"><b>Definition:</b> crunch_validators.hpp:35</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md48"></a>
 Message Definition</h1>
